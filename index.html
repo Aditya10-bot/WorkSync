@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="WorkSync - Sistem Manajemen Karyawan dan Absensi Premium">
+    <meta name="author" content="WorkSync Tech">
+    <title>WorkSync - Dashboard Manajemen HR</title>
+
+    <!-- FontAwesome CDN for modern icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom WorkSync styles -->
+    <link href="css/worksync.css" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand-icon">
+                    <i class="fas fa-bolt"></i>
+                </div>
+                <div class="sidebar-brand-text">WorkSync</div>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <span class="menu-title">Utama</span>
+                <li>
+                    <a href="#dashboard" class="menu-item active" onclick="switchTab('dashboard')">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                
+                <span class="menu-title">Manajemen Staf</span>
+                <li>
+                    <a href="#karyawan" class="menu-item" onclick="switchTab('karyawan')">
+                        <i class="fas fa-users"></i>
+                        <span>Karyawan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#jabatan" class="menu-item" onclick="switchTab('jabatan')">
+                        <i class="fas fa-briefcase"></i>
+                        <span>Jabatan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#divisi" class="menu-item" onclick="switchTab('divisi')">
+                        <i class="fas fa-sitemap"></i>
+                        <span>Divisi</span>
+                    </a>
+                </li>
+                
+                <span class="menu-title">Operasional</span>
+                <li>
+                    <a href="#absensi" class="menu-item" onclick="switchTab('absensi')">
+                        <i class="fas fa-calendar-check"></i>
+                        <span>Absensi</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#izin" class="menu-item" onclick="switchTab('izin')">
+                        <i class="fas fa-envelope-open-text"></i>
+                        <span>Izin & Cuti</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#lembur" class="menu-item" onclick="switchTab('lembur')">
+                        <i class="fas fa-business-time"></i>
+                        <span>Lembur</span>
+                    </a>
+                </li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <p>WorkSync Admin v1.0</p>
+                <p>&copy; 2026 WorkSync</p>
+            </div>
+        </aside>
+
+        <!-- Main Wrapper Content -->
+        <div class="main-wrapper">
+            <!-- Navbar Top -->
+            <header class="navbar-top">
+                <div class="nav-welcome">
+                    <h5>Selamat Datang di WorkSync 👋</h5>
+                    <span>Sistem Manajemen Kehadiran & Karyawan Terpadu</span>
+                </div>
+                <div class="nav-actions">
+                    <div class="time-indicator">
+                        <i class="far fa-clock"></i>
+                        <span id="current-time">00:00:00 - Kamis, 23 Juli 2026</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Content Container -->
+            <main class="content-body">
+                
+                <!-- ================= DASHBOARD VIEW ================= -->
+                <section id="dashboard-view" class="view-section active">
+                    <div class="section-header">
+                        <h2 class="section-title">Dashboard Analitik</h2>
+                    </div>
+                    
+                    <!-- Stats cards grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card" onclick="switchTab('karyawan')">
+                            <div class="stat-info">
+                                <h6>Total Karyawan</h6>
+                                <div class="stat-value" id="stats-total-karyawan">0</div>
+                            </div>
+                            <div class="stat-icon primary">
+                                <i class="fas fa-users"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card" onclick="switchTab('absensi')">
+                            <div class="stat-info">
+                                <h6>Kehadiran Hari Ini</h6>
+                                <div class="stat-value" id="stats-absensi-hari-ini">0%</div>
+                            </div>
+                            <div class="stat-icon success">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card" onclick="switchTab('izin')">
+                            <div class="stat-info">
+                                <h6>Izin Pending</h6>
+                                <div class="stat-value" id="stats-izin-pending">0</div>
+                            </div>
+                            <div class="stat-icon warning">
+                                <i class="fas fa-file-signature"></i>
+                            </div>
+                        </div>
+                        <div class="stat-card" onclick="switchTab('lembur')">
+                            <div class="stat-info">
+                                <h6>Lembur Menunggu</h6>
+                                <div class="stat-value" id="stats-lembur-pending">0</div>
+                            </div>
+                            <div class="stat-icon info">
+                                <i class="fas fa-stopwatch"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts row -->
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <h5><i class="fas fa-chart-bar text-indigo"></i> Kehadiran Bulanan (Status Absensi)</h5>
+                            <div class="chart-container">
+                                <canvas id="attendanceChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="chart-card">
+                            <h5><i class="fas fa-chart-pie text-cyan"></i> Distribusi Karyawan per Divisi</h5>
+                            <div class="chart-container">
+                                <canvas id="divisionChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity Panel -->
+                    <div class="glass-panel">
+                        <h5 class="mb-4"><i class="fas fa-history text-muted mr-2"></i> Log Aktivitas Terkini (Absen & Lembur)</h5>
+                        <div class="table-container">
+                            <table class="worksync-table">
+                                <thead>
+                                    <tr>
+                                        <th>Waktu / Tanggal</th>
+                                        <th>Nama Karyawan</th>
+                                        <th>Kategori</th>
+                                        <th>Detail Informasi</th>
+                                        <th>Status / Nilai</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recent-activity-tbody">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= KARYAWAN VIEW ================= -->
+                <section id="karyawan-view" class="view-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Kelola Karyawan</h2>
+                        <button class="btn-ws btn-ws-primary" onclick="openAddKaryawanModal()">
+                            <i class="fas fa-plus"></i> Tambah Karyawan
+                        </button>
+                    </div>
+
+                    <div class="glass-panel">
+                        <div class="table-toolbar">
+                            <div class="search-wrapper">
+                                <i class="fas fa-search"></i>
+                                <input type="text" class="search-input" id="search-karyawan" placeholder="Cari nama, jabatan, divisi..." onkeyup="filterKaryawanTable()">
+                            </div>
+                            <button class="btn-ws btn-ws-secondary" onclick="exportKaryawanCSV()">
+                                <i class="fas fa-download"></i> Ekspor CSV
+                            </button>
+                        </div>
+                        
+                        <div class="table-container">
+                            <table class="worksync-table">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama Karyawan</th>
+                                        <th>Jabatan Utama</th>
+                                        <th>Divisi Tugas</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="karyawanTable">
+                                    <!-- Data rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= JABATAN VIEW ================= -->
+                <section id="jabatan-view" class="view-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Kelola Jabatan</h2>
+                    </div>
+
+                    <div class="glass-panel">
+                        <h5 class="mb-3">Tambah / Edit Jabatan</h5>
+                        <form id="jabatanForm" class="worksync-form" onsubmit="saveJabatan(event)">
+                            <input type="hidden" id="jabatanEditIndex" value="-1">
+                            <div class="form-group">
+                                <label for="namaJabatan" class="form-label">Nama Jabatan</label>
+                                <input type="text" class="form-control" id="namaJabatan" required placeholder="Contoh: HR Manager">
+                            </div>
+                            <div class="form-group">
+                                <label for="deskripsiJabatan" class="form-label">Deskripsi Singkat</label>
+                                <input type="text" class="form-control" id="deskripsiJabatan" required placeholder="Tugas utama jabatan ini">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">&nbsp;</label>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn-ws btn-ws-primary">
+                                        <i class="fas fa-save"></i> Simpan Jabatan
+                                    </button>
+                                    <button type="button" id="cancelJabatanEdit" class="btn-ws btn-ws-secondary d-none" onclick="resetJabatanForm()">
+                                        Batal
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="glass-panel">
+                        <h4>Daftar Jabatan Pekerjaan</h4>
+                        <div class="table-container mt-3">
+                            <table class="worksync-table">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama Jabatan</th>
+                                        <th>Deskripsi Peran</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="jabatanTable">
+                                    <!-- Data rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= DIVISI VIEW ================= -->
+                <section id="divisi-view" class="view-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Kelola Divisi</h2>
+                    </div>
+
+                    <div class="glass-panel">
+                        <h5 class="mb-3">Tambah / Edit Divisi</h5>
+                        <form id="divisiForm" class="worksync-form" onsubmit="saveDivisi(event)">
+                            <input type="hidden" id="divisiEditIndex" value="-1">
+                            <div class="form-group">
+                                <label for="namaDivisi" class="form-label">Nama Divisi</label>
+                                <input type="text" class="form-control" id="namaDivisi" required placeholder="Contoh: Engineering">
+                            </div>
+                            <div class="form-group">
+                                <label for="deskripsiDivisi" class="form-label">Deskripsi Divisi</label>
+                                <input type="text" class="form-control" id="deskripsiDivisi" required placeholder="Bidang kerja divisi">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">&nbsp;</label>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn-ws btn-ws-primary">
+                                        <i class="fas fa-save"></i> Simpan Divisi
+                                    </button>
+                                    <button type="button" id="cancelDivisiEdit" class="btn-ws btn-ws-secondary d-none" onclick="resetDivisiForm()">
+                                        Batal
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="glass-panel">
+                        <h4>Daftar Divisi Organisasi</h4>
+                        <div class="table-container mt-3">
+                            <table class="worksync-table">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama Divisi</th>
+                                        <th>Deskripsi Bidang</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="divisiTable">
+                                    <!-- Data rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= ABSENSI VIEW ================= -->
+                <section id="absensi-view" class="view-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Kehadiran / Absensi</h2>
+                    </div>
+
+                    <div class="glass-panel">
+                        <h5 class="mb-3">Log Presensi Harian</h5>
+                        <form id="absensiForm" class="worksync-form" onsubmit="saveAbsensi(event)">
+                            <input type="hidden" id="absensiEditIndex" value="-1">
+                            <div class="form-group">
+                                <label for="absensiKaryawan" class="form-label">Nama Karyawan</label>
+                                <select class="form-select" id="absensiKaryawan" required>
+                                    <option value="" disabled selected>-- Pilih Karyawan --</option>
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="tanggalAbsensi" class="form-label">Tanggal Absensi</label>
+                                <input type="date" class="form-control" id="tanggalAbsensi" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="statusAbsensi" class="form-label">Status Kehadiran</label>
+                                <select class="form-select" id="statusAbsensi" required>
+                                    <option value="Hadir">Hadir</option>
+                                    <option value="Sakit">Sakit</option>
+                                    <option value="Izin">Izin</option>
+                                    <option value="Alfa">Alfa</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">&nbsp;</label>
+                                <div class="form-actions">
+                                     <button type="submit" class="btn-ws btn-ws-primary">
+                                         <i class="fas fa-check-circle"></i> Catat
+                                     </button>
+                                    <button type="button" id="cancelAbsensiEdit" class="btn-ws btn-ws-secondary d-none" onclick="resetAbsensiForm()">
+                                        Batal
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="glass-panel">
+                        <div class="table-toolbar">
+                            <h4>Daftar Absensi Karyawan</h4>
+                            <button class="btn-ws btn-ws-secondary" onclick="exportAbsensiCSV()">
+                                <i class="fas fa-download"></i> Ekspor CSV
+                            </button>
+                        </div>
+                        <div class="table-container mt-3">
+                            <table class="worksync-table">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama Karyawan</th>
+                                        <th>Tanggal Absen</th>
+                                        <th>Status</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="absensiTable">
+                                    <!-- Data rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= IZIN VIEW ================= -->
+                <section id="izin-view" class="view-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Kelola Izin & Cuti</h2>
+                    </div>
+
+                    <div class="glass-panel">
+                        <h5 class="mb-3">Pengajuan Cuti / Izin Baru</h5>
+                        <form id="izinForm" class="worksync-form" onsubmit="saveIzin(event)">
+                            <input type="hidden" id="izinEditIndex" value="-1">
+                            <div class="form-group">
+                                <label for="izinKaryawan" class="form-label">Nama Karyawan</label>
+                                <select class="form-select" id="izinKaryawan" required>
+                                    <option value="" disabled selected>-- Pilih Karyawan --</option>
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="tanggalIzin" class="form-label">Tanggal Cuti / Izin</label>
+                                <input type="date" class="form-control" id="tanggalIzin" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="alasanIzin" class="form-label">Keterangan / Alasan</label>
+                                <input type="text" class="form-control" id="alasanIzin" placeholder="Contoh: Sakit gigi, Acara keluarga" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">&nbsp;</label>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn-ws btn-ws-primary">
+                                        <i class="fas fa-paper-plane"></i> Ajukan Izin
+                                    </button>
+                                    <button type="button" id="cancelIzinEdit" class="btn-ws btn-ws-secondary d-none" onclick="resetIzinForm()">
+                                        Batal
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="glass-panel">
+                        <div class="table-toolbar">
+                            <h4>Daftar Izin & Cuti Masuk</h4>
+                            <button class="btn-ws btn-ws-secondary" onclick="exportIzinCSV()">
+                                <i class="fas fa-download"></i> Ekspor CSV
+                            </button>
+                        </div>
+                        <div class="table-container mt-3">
+                            <table class="worksync-table">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama Karyawan</th>
+                                        <th>Tanggal Pengajuan</th>
+                                        <th>Alasan</th>
+                                        <th>Status Persetujuan</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="izinTable">
+                                    <!-- Data rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ================= LEMBUR VIEW ================= -->
+                <section id="lembur-view" class="view-section">
+                    <div class="section-header">
+                        <h2 class="section-title">Manajemen Lembur</h2>
+                    </div>
+
+                    <div class="glass-panel">
+                        <h5 class="mb-3">Input Jam Lembur Karyawan</h5>
+                        <form id="lemburForm" class="worksync-form" onsubmit="saveLembur(event)">
+                            <input type="hidden" id="lemburEditIndex" value="-1">
+                            <div class="form-group">
+                                <label for="lemburKaryawan" class="form-label">Nama Karyawan</label>
+                                <select class="form-select" id="lemburKaryawan" required>
+                                    <option value="" disabled selected>-- Pilih Karyawan --</option>
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="tanggalLembur" class="form-label">Tanggal Kerja Lembur</label>
+                                <input type="date" class="form-control" id="tanggalLembur" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="durasiLembur" class="form-label">Durasi Lembur (Jam)</label>
+                                <input type="number" class="form-control" id="durasiLembur" min="1" max="12" placeholder="Jam" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">&nbsp;</label>
+                                <div class="form-actions">
+                                    <button type="submit" class="btn-ws btn-ws-primary">
+                                        <i class="fas fa-save"></i> Tambah Lembur
+                                    </button>
+                                    <button type="button" id="cancelLemburEdit" class="btn-ws btn-ws-secondary d-none" onclick="resetLemburForm()">
+                                        Batal
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="glass-panel">
+                        <div class="table-toolbar">
+                            <div>
+                                <h4>Daftar Kerja Lembur</h4>
+                                <small style="color:var(--text-muted);">Nilai lembur diestimasi senilai Rp 30.000 / Jam</small>
+                            </div>
+                            <button class="btn-ws btn-ws-secondary" onclick="exportLemburCSV()">
+                                <i class="fas fa-download"></i> Ekspor CSV
+                            </button>
+                        </div>
+                        <div class="table-container mt-3">
+                            <table class="worksync-table">
+                                <thead>
+                                    <tr>
+                                        <th>No</th>
+                                        <th>Nama Karyawan</th>
+                                        <th>Tanggal Lembur</th>
+                                        <th>Durasi</th>
+                                        <th>Estimasi Bonus</th>
+                                        <th>Status</th>
+                                        <th>Persetujuan</th>
+                                        <th>Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lemburTable">
+                                    <!-- Data rows -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Add Karyawan Modal (Premium Component) -->
+    <div class="ws-modal-backdrop" id="karyawanModal">
+        <div class="ws-modal">
+            <div class="ws-modal-header">
+                <h5 class="ws-modal-title" id="karyawanModalTitle">Tambah Karyawan Baru</h5>
+                <button class="ws-modal-close" onclick="closeAddKaryawanModal()">&times;</button>
+            </div>
+            <form id="karyawanForm" onsubmit="saveKaryawan(event)">
+                <input type="hidden" id="karyawanEditIndex" value="-1">
+                <div class="mb-3">
+                    <label for="namaKaryawan" class="form-label">Nama Lengkap Karyawan</label>
+                    <input type="text" class="form-control" id="namaKaryawan" placeholder="Contoh: Budi Santoso" required>
+                </div>
+                <div class="mb-3 mt-3">
+                    <label for="jabatanKaryawan" class="form-label">Jabatan Pekerjaan</label>
+                    <select class="form-select" id="jabatanKaryawan" required>
+                        <option value="" disabled selected>-- Pilih Jabatan --</option>
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+                <div class="mb-3 mt-3">
+                    <label for="divisiKaryawan" class="form-label">Divisi Penugasan</label>
+                    <select class="form-select" id="divisiKaryawan" required>
+                        <option value="" disabled selected>-- Pilih Divisi --</option>
+                        <!-- Populated by JS -->
+                    </select>
+                </div>
+                <div class="ws-modal-footer">
+                    <button type="button" class="btn-ws btn-ws-secondary" onclick="closeAddKaryawanModal()">Batal</button>
+                    <button type="submit" class="btn-ws btn-ws-primary"><i class="fas fa-save"></i> Simpan Data</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Core App JS logic -->
+    <script>
+        // Global variables for Chart.js
+        let attendanceChartInstance = null;
+        let divisionChartInstance = null;
+
+        // Current Active Tab
+        let activeTab = "dashboard";
+
+        // Constants
+        const OVERTIME_RATE = 30000; // Rp 30,000 per hour
+
+        // Realtime Clock Functionality
+        function startClock() {
+            const timeSpan = document.getElementById("current-time");
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            setInterval(() => {
+                const now = new Date();
+                const timeStr = now.toLocaleTimeString('id-ID');
+                const dateStr = now.toLocaleDateString('id-ID', options);
+                timeSpan.innerText = `${timeStr} - ${dateStr}`;
+            }, 1000);
+        }
+
+        // Tab Switching Router
+        function switchTab(tabName) {
+            activeTab = tabName;
+            
+            // Update Active Menu class
+            document.querySelectorAll('.menu-item').forEach(item => {
+                item.classList.remove('active');
+                if(item.getAttribute('href') === `#${tabName}`) {
+                    item.classList.add('active');
+                }
+            });
+
+            // Update Views visible state
+            document.querySelectorAll('.view-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            const targetSection = document.getElementById(`${tabName}-view`);
+            if(targetSection) {
+                targetSection.classList.add('active');
+            }
+
+            // Sync URL hash
+            if(window.location.hash !== `#${tabName}`) {
+                window.location.hash = tabName;
+            }
+
+            // Hook functions on tab views
+            if (tabName === 'dashboard') {
+                renderDashboardStats();
+            } else if (tabName === 'karyawan') {
+                loadKaryawanData();
+            } else if (tabName === 'jabatan') {
+                loadJabatanData();
+            } else if (tabName === 'divisi') {
+                loadDivisiData();
+            } else if (tabName === 'absensi') {
+                loadAbsensiData();
+            } else if (tabName === 'izin') {
+                loadIzinData();
+            } else if (tabName === 'lembur') {
+                loadLemburData();
+            }
+        }
+
+        // Handle routing based on hash URLs
+        function handleHashRoute() {
+            const hash = window.location.hash.substring(1);
+            const validTabs = ["dashboard", "karyawan", "jabatan", "divisi", "absensi", "izin", "lembur"];
+            if (validTabs.includes(hash)) {
+                switchTab(hash);
+            } else {
+                switchTab("dashboard");
+            }
+        }
+
+        // ================= LOCAL STORAGE HELPERS =================
+        function getData(key) {
+            return JSON.parse(localStorage.getItem(key)) || [];
+        }
+
+        function saveData(key, data) {
+            localStorage.setItem(key, JSON.stringify(data));
+        }
+
+        // Dynamic Form Dropdowns population
+        function populateDropdowns() {
+            const karyawanList = getData("karyawanData");
+            const jabatanList = getData("jabatanData");
+            const divisiList = getData("divisiData");
+
+            // Populating Karyawan selects
+            const absensiKaryawan = document.getElementById("absensiKaryawan");
+            const izinKaryawan = document.getElementById("izinKaryawan");
+            const lemburKaryawan = document.getElementById("lemburKaryawan");
+
+            const optionTemplate = (name) => `<option value="${name}">${name}</option>`;
+            
+            const dropdownData = `<option value="" disabled selected>-- Pilih Karyawan --</option>` + 
+                karyawanList.map(k => optionTemplate(k.nama)).join("");
+
+            if(absensiKaryawan) absensiKaryawan.innerHTML = dropdownData;
+            if(izinKaryawan) izinKaryawan.innerHTML = dropdownData;
+            if(lemburKaryawan) lemburKaryawan.innerHTML = dropdownData;
+
+            // Populating Jabatan & Divisi selectors for Karyawan form
+            const selectJabatan = document.getElementById("jabatanKaryawan");
+            const selectDivisi = document.getElementById("divisiKaryawan");
+
+            if(selectJabatan) {
+                selectJabatan.innerHTML = `<option value="" disabled selected>-- Pilih Jabatan --</option>` +
+                    jabatanList.map(j => optionTemplate(j.nama)).join("");
+            }
+            if(selectDivisi) {
+                selectDivisi.innerHTML = `<option value="" disabled selected>-- Pilih Divisi --</option>` +
+                    divisiList.map(d => optionTemplate(d.nama)).join("");
+            }
+        }
+
+        // ================= KARYAWAN FUNCTIONALITY =================
+        function loadKaryawanData() {
+            const list = getData("karyawanData");
+            const tbody = document.getElementById("karyawanTable");
+            tbody.innerHTML = "";
+            
+            if(list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center" style="color:var(--text-muted); padding: 24px;">Belum ada data karyawan. Tambahkan karyawan baru.</td></tr>`;
+                return;
+            }
+
+            list.forEach((item, index) => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td style="font-weight:600;"><i class="far fa-user text-indigo mr-2"></i> ${item.nama}</td>
+                    <td><span class="badge badge-primary">${item.jabatan || '-'}</span></td>
+                    <td><span class="badge badge-info">${item.divisi || '-'}</span></td>
+                    <td>
+                        <div class="btn-action-group">
+                            <button class="btn-ws btn-ws-secondary btn-ws-sm" onclick="editKaryawan(${index})">
+                                <i class="fas fa-pencil-alt"></i> Edit
+                            </button>
+                            <button class="btn-ws btn-ws-danger btn-ws-sm" onclick="deleteKaryawan(${index})">
+                                <i class="fas fa-trash-alt"></i> Hapus
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            
+            populateDropdowns();
+        }
+
+        function openAddKaryawanModal() {
+            document.getElementById("karyawanForm").reset();
+            document.getElementById("karyawanEditIndex").value = "-1";
+            document.getElementById("karyawanModalTitle").innerText = "Tambah Karyawan Baru";
+            populateDropdowns();
+            document.getElementById("karyawanModal").classList.add("show");
+        }
+
+        function closeAddKaryawanModal() {
+            document.getElementById("karyawanModal").classList.remove("show");
+        }
+
+        function saveKaryawan(e) {
+            e.preventDefault();
+            const editIndex = parseInt(document.getElementById("karyawanEditIndex").value);
+            const nama = document.getElementById("namaKaryawan").value.trim();
+            const jabatan = document.getElementById("jabatanKaryawan").value;
+            const divisi = document.getElementById("divisiKaryawan").value;
+
+            let data = getData("karyawanData");
+            if(editIndex > -1) {
+                // Update old data
+                const oldName = data[editIndex].nama;
+                data[editIndex] = { nama, jabatan, divisi };
+                // Also update corresponding references in absensi, izin, lembur
+                updateReferences("absensiData", oldName, nama);
+                updateReferences("izinData", oldName, nama);
+                updateReferences("lemburData", oldName, nama);
+            } else {
+                // Check for duplicates
+                if (data.some(k => k.nama.toLowerCase() === nama.toLowerCase())) {
+                    alert("Nama Karyawan tersebut sudah terdaftar!");
+                    return;
+                }
+                data.push({ nama, jabatan, divisi });
+            }
+
+            saveData("karyawanData", data);
+            closeAddKaryawanModal();
+            loadKaryawanData();
+        }
+
+        function editKaryawan(index) {
+            const data = getData("karyawanData")[index];
+            populateDropdowns();
+            document.getElementById("namaKaryawan").value = data.nama;
+            document.getElementById("jabatanKaryawan").value = data.jabatan || "";
+            document.getElementById("divisiKaryawan").value = data.divisi || "";
+            document.getElementById("karyawanEditIndex").value = index;
+            document.getElementById("karyawanModalTitle").innerText = "Edit Data Karyawan";
+            document.getElementById("karyawanModal").classList.add("show");
+        }
+
+        function deleteKaryawan(index) {
+            if(confirm("Apakah Anda yakin ingin menghapus data karyawan ini? Data absensi, izin, dan lembur juga akan terpengaruh.")) {
+                let data = getData("karyawanData");
+                const nameToDelete = data[index].nama;
+                data.splice(index, 1);
+                saveData("karyawanData", data);
+                
+                // Clean references
+                deleteReferences("absensiData", nameToDelete);
+                deleteReferences("izinData", nameToDelete);
+                deleteReferences("lemburData", nameToDelete);
+
+                loadKaryawanData();
+            }
+        }
+
+        function updateReferences(storageKey, oldName, newName) {
+            let records = getData(storageKey);
+            let changed = false;
+            records.forEach(r => {
+                if (r.nama === oldName) {
+                    r.nama = newName;
+                    changed = true;
+                }
+            });
+            if (changed) saveData(storageKey, records);
+        }
+
+        function deleteReferences(storageKey, name) {
+            let records = getData(storageKey);
+            const filtered = records.filter(r => r.nama !== name);
+            if (filtered.length !== records.length) {
+                saveData(storageKey, filtered);
+            }
+        }
+
+        function filterKaryawanTable() {
+            const query = document.getElementById("search-karyawan").value.toLowerCase();
+            const rows = document.querySelectorAll("#karyawanTable tr");
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(query) ? "" : "none";
+            });
+        }
+
+        // ================= JABATAN FUNCTIONALITY =================
+        function loadJabatanData() {
+            const list = getData("jabatanData");
+            const tbody = document.getElementById("jabatanTable");
+            tbody.innerHTML = "";
+
+            if(list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center" style="color:var(--text-muted); padding: 16px;">Belum ada data jabatan.</td></tr>`;
+                return;
+            }
+
+            list.forEach((item, index) => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td style="font-weight:600;">${item.nama}</td>
+                    <td>${item.deskripsi}</td>
+                    <td>
+                        <div class="btn-action-group">
+                            <button class="btn-ws btn-ws-secondary btn-ws-sm" onclick="editJabatan(${index})">
+                                <i class="fas fa-pencil-alt"></i> Edit
+                            </button>
+                            <button class="btn-ws btn-ws-danger btn-ws-sm" onclick="deleteJabatan(${index})">
+                                <i class="fas fa-trash-alt"></i> Hapus
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function saveJabatan(e) {
+            e.preventDefault();
+            const editIndex = parseInt(document.getElementById("jabatanEditIndex").value);
+            const nama = document.getElementById("namaJabatan").value.trim();
+            const deskripsi = document.getElementById("deskripsiJabatan").value.trim();
+
+            let data = getData("jabatanData");
+            if(editIndex > -1) {
+                data[editIndex] = { nama, deskripsi };
+            } else {
+                if (data.some(j => j.nama.toLowerCase() === nama.toLowerCase())) {
+                    alert("Nama Jabatan tersebut sudah ada!");
+                    return;
+                }
+                data.push({ nama, deskripsi });
+            }
+
+            saveData("jabatanData", data);
+            resetJabatanForm();
+            loadJabatanData();
+        }
+
+        function editJabatan(index) {
+            const data = getData("jabatanData")[index];
+            document.getElementById("namaJabatan").value = data.nama;
+            document.getElementById("deskripsiJabatan").value = data.deskripsi;
+            document.getElementById("jabatanEditIndex").value = index;
+            document.getElementById("cancelJabatanEdit").classList.remove("d-none");
+        }
+
+        function deleteJabatan(index) {
+            if(confirm("Apakah Anda yakin ingin menghapus jabatan ini?")) {
+                let data = getData("jabatanData");
+                data.splice(index, 1);
+                saveData("jabatanData", data);
+                loadJabatanData();
+            }
+        }
+
+        function resetJabatanForm() {
+            document.getElementById("jabatanForm").reset();
+            document.getElementById("jabatanEditIndex").value = "-1";
+            document.getElementById("cancelJabatanEdit").classList.add("d-none");
+        }
+
+        // ================= DIVISI FUNCTIONALITY =================
+        function loadDivisiData() {
+            const list = getData("divisiData");
+            const tbody = document.getElementById("divisiTable");
+            tbody.innerHTML = "";
+
+            if(list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center" style="color:var(--text-muted); padding: 16px;">Belum ada data divisi.</td></tr>`;
+                return;
+            }
+
+            list.forEach((item, index) => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td style="font-weight:600;">${item.nama}</td>
+                    <td>${item.deskripsi}</td>
+                    <td>
+                        <div class="btn-action-group">
+                            <button class="btn-ws btn-ws-secondary btn-ws-sm" onclick="editDivisi(${index})">
+                                <i class="fas fa-pencil-alt"></i> Edit
+                            </button>
+                            <button class="btn-ws btn-ws-danger btn-ws-sm" onclick="deleteDivisi(${index})">
+                                <i class="fas fa-trash-alt"></i> Hapus
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function saveDivisi(e) {
+            e.preventDefault();
+            const editIndex = parseInt(document.getElementById("divisiEditIndex").value);
+            const nama = document.getElementById("namaDivisi").value.trim();
+            const deskripsi = document.getElementById("deskripsiDivisi").value.trim();
+
+            let data = getData("divisiData");
+            if(editIndex > -1) {
+                data[editIndex] = { nama, deskripsi };
+            } else {
+                if (data.some(d => d.nama.toLowerCase() === nama.toLowerCase())) {
+                    alert("Nama Divisi tersebut sudah ada!");
+                    return;
+                }
+                data.push({ nama, deskripsi });
+            }
+
+            saveData("divisiData", data);
+            resetDivisiForm();
+            loadDivisiData();
+        }
+
+        function editDivisi(index) {
+            const data = getData("divisiData")[index];
+            document.getElementById("namaDivisi").value = data.nama;
+            document.getElementById("deskripsiDivisi").value = data.deskripsi;
+            document.getElementById("divisiEditIndex").value = index;
+            document.getElementById("cancelDivisiEdit").classList.remove("d-none");
+        }
+
+        function deleteDivisi(index) {
+            if(confirm("Apakah Anda yakin ingin menghapus divisi ini?")) {
+                let data = getData("divisiData");
+                data.splice(index, 1);
+                saveData("divisiData", data);
+                loadDivisiData();
+            }
+        }
+
+        function resetDivisiForm() {
+            document.getElementById("divisiForm").reset();
+            document.getElementById("divisiEditIndex").value = "-1";
+            document.getElementById("cancelDivisiEdit").classList.add("d-none");
+        }
+
+
+        // ================= ABSENSI FUNCTIONALITY =================
+        function loadAbsensiData() {
+            populateDropdowns();
+            const list = getData("absensiData");
+            const tbody = document.getElementById("absensiTable");
+            tbody.innerHTML = "";
+
+            // Auto fill today's date in form as default
+            if (!document.getElementById("tanggalAbsensi").value) {
+                document.getElementById("tanggalAbsensi").value = new Date().toISOString().split('T')[0];
+            }
+
+            if(list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="text-center" style="color:var(--text-muted); padding: 16px;">Belum ada log absensi.</td></tr>`;
+                return;
+            }
+
+            list.forEach((item, index) => {
+                let badgeClass = "badge-primary";
+                if (item.status === 'Hadir') badgeClass = "badge-success";
+                else if (item.status === 'Sakit') badgeClass = "badge-info";
+                else if (item.status === 'Izin') badgeClass = "badge-warning";
+                else if (item.status === 'Alfa') badgeClass = "badge-danger";
+
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td style="font-weight:600;">${item.nama}</td>
+                    <td>${formatDate(item.tanggal)}</td>
+                    <td><span class="badge ${badgeClass}">${item.status}</span></td>
+                    <td>
+                        <div class="btn-action-group">
+                            <button class="btn-ws btn-ws-secondary btn-ws-sm" onclick="editAbsensi(${index})">
+                                <i class="fas fa-pencil-alt"></i> Edit
+                            </button>
+                            <button class="btn-ws btn-ws-danger btn-ws-sm" onclick="deleteAbsensi(${index})">
+                                <i class="fas fa-trash-alt"></i> Hapus
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function saveAbsensi(e) {
+            e.preventDefault();
+            const editIndex = parseInt(document.getElementById("absensiEditIndex").value);
+            const nama = document.getElementById("absensiKaryawan").value;
+            const tanggal = document.getElementById("tanggalAbsensi").value;
+            const status = document.getElementById("statusAbsensi").value;
+
+            if(!nama) {
+                alert("Pilih Karyawan terlebih dahulu!");
+                return;
+            }
+
+            let data = getData("absensiData");
+            if(editIndex > -1) {
+                data[editIndex] = { nama, tanggal, status };
+            } else {
+                // Avoid logging duplicate attendance for same person on same day
+                if (data.some(a => a.nama === nama && a.tanggal === tanggal)) {
+                    alert("Karyawan ini sudah mencatatkan absensi untuk tanggal yang sama!");
+                    return;
+                }
+                data.push({ nama, tanggal, status });
+            }
+
+            saveData("absensiData", data);
+            resetAbsensiForm();
+            loadAbsensiData();
+        }
+
+        function editAbsensi(index) {
+            const data = getData("absensiData")[index];
+            document.getElementById("absensiKaryawan").value = data.nama;
+            document.getElementById("tanggalAbsensi").value = data.tanggal;
+            document.getElementById("statusAbsensi").value = data.status;
+            document.getElementById("absensiEditIndex").value = index;
+            document.getElementById("cancelAbsensiEdit").classList.remove("d-none");
+        }
+
+        function deleteAbsensi(index) {
+            if(confirm("Apakah Anda yakin ingin menghapus data absen ini?")) {
+                let data = getData("absensiData");
+                data.splice(index, 1);
+                saveData("absensiData", data);
+                loadAbsensiData();
+            }
+        }
+
+        function resetAbsensiForm() {
+            document.getElementById("absensiForm").reset();
+            document.getElementById("absensiEditIndex").value = "-1";
+            document.getElementById("cancelAbsensiEdit").classList.add("d-none");
+            document.getElementById("tanggalAbsensi").value = new Date().toISOString().split('T')[0];
+        }
+
+
+        // ================= IZIN FUNCTIONALITY =================
+        function loadIzinData() {
+            populateDropdowns();
+            const list = getData("izinData");
+            const tbody = document.getElementById("izinTable");
+            tbody.innerHTML = "";
+
+            if (!document.getElementById("tanggalIzin").value) {
+                document.getElementById("tanggalIzin").value = new Date().toISOString().split('T')[0];
+            }
+
+            if(list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center" style="color:var(--text-muted); padding: 16px;">Belum ada pengajuan izin.</td></tr>`;
+                return;
+            }
+
+            list.forEach((item, index) => {
+                let badgeClass = "badge-warning"; // pending
+                if (item.status === 'Disetujui') badgeClass = "badge-success";
+                else if (item.status === 'Ditolak') badgeClass = "badge-danger";
+
+                // Setup Action buttons based on status
+                let approveButtons = "";
+                if(item.status === 'Menunggu' || !item.status) {
+                    approveButtons = `
+                        <button class="btn-ws btn-ws-success btn-ws-sm" onclick="approveIzin(${index}, 'Disetujui')">
+                            <i class="fas fa-check"></i> Setujui
+                        </button>
+                        <button class="btn-ws btn-ws-danger btn-ws-sm" onclick="approveIzin(${index}, 'Ditolak')">
+                            <i class="fas fa-times"></i> Tolak
+                        </button>
+                    `;
+                } else {
+                    approveButtons = `<span style="font-size:0.8rem; color:var(--text-muted);">Selesai diproses</span>`;
+                }
+
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td style="font-weight:600;">${item.nama}</td>
+                    <td>${formatDate(item.tanggal)}</td>
+                    <td>${item.alasan}</td>
+                    <td><span class="badge ${badgeClass}">${item.status || 'Menunggu'}</span></td>
+                    <td>
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            ${approveButtons}
+                            <button class="btn-ws btn-ws-secondary btn-ws-sm" style="margin-left:auto;" onclick="deleteIzin(${index})">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function saveIzin(e) {
+            e.preventDefault();
+            const editIndex = parseInt(document.getElementById("izinEditIndex").value);
+            const nama = document.getElementById("izinKaryawan").value;
+            const tanggal = document.getElementById("tanggalIzin").value;
+            const alasan = document.getElementById("alasanIzin").value.trim();
+
+            if(!nama) {
+                alert("Pilih Karyawan terlebih dahulu!");
+                return;
+            }
+
+            let data = getData("izinData");
+            if(editIndex > -1) {
+                data[editIndex] = { ...data[editIndex], nama, tanggal, alasan };
+            } else {
+                data.push({ nama, tanggal, alasan, status: "Menunggu" });
+            }
+
+            saveData("izinData", data);
+            resetIzinForm();
+            loadIzinData();
+        }
+
+        function approveIzin(index, status) {
+            let data = getData("izinData");
+            data[index].status = status;
+            saveData("izinData", data);
+            
+            // If approved, automatically update or add a record in absensi table!
+            if(status === 'Disetujui') {
+                const approval = data[index];
+                let absensiData = getData("absensiData");
+                // Remove existing if any, or push
+                const existingIndex = absensiData.findIndex(a => a.nama === approval.nama && a.tanggal === approval.tanggal);
+                if (existingIndex > -1) {
+                    absensiData[existingIndex].status = "Izin";
+                } else {
+                    absensiData.push({ nama: approval.nama, tanggal: approval.tanggal, status: "Izin" });
+                }
+                saveData("absensiData", absensiData);
+            }
+
+            loadIzinData();
+        }
+
+        function deleteIzin(index) {
+            if(confirm("Apakah Anda yakin ingin menghapus pengajuan izin ini?")) {
+                let data = getData("izinData");
+                data.splice(index, 1);
+                saveData("izinData", data);
+                loadIzinData();
+            }
+        }
+
+        function resetIzinForm() {
+            document.getElementById("izinForm").reset();
+            document.getElementById("izinEditIndex").value = "-1";
+            document.getElementById("cancelIzinEdit").classList.add("d-none");
+            document.getElementById("tanggalIzin").value = new Date().toISOString().split('T')[0];
+        }
+
+
+        // ================= LEMBUR FUNCTIONALITY =================
+        function loadLemburData() {
+            populateDropdowns();
+            const list = getData("lemburData");
+            const tbody = document.getElementById("lemburTable");
+            tbody.innerHTML = "";
+
+            if (!document.getElementById("tanggalLembur").value) {
+                document.getElementById("tanggalLembur").value = new Date().toISOString().split('T')[0];
+            }
+
+            if(list.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="text-center" style="color:var(--text-muted); padding: 16px;">Belum ada log lembur masuk.</td></tr>`;
+                return;
+            }
+
+            list.forEach((item, index) => {
+                let badgeClass = "badge-warning";
+                if (item.status === 'Disetujui') badgeClass = "badge-success";
+                else if (item.status === 'Ditolak') badgeClass = "badge-danger";
+
+                let approveButtons = "";
+                if(item.status === 'Menunggu' || !item.status) {
+                    approveButtons = `
+                        <button class="btn-ws btn-ws-success btn-ws-sm" onclick="approveLembur(${index}, 'Disetujui')">
+                            <i class="fas fa-check"></i> Setujui
+                        </button>
+                        <button class="btn-ws btn-ws-danger btn-ws-sm" onclick="approveLembur(${index}, 'Ditolak')">
+                            <i class="fas fa-times"></i> Tolak
+                        </button>
+                    `;
+                } else {
+                    approveButtons = `<span style="font-size:0.8rem; color:var(--text-muted);">Selesai diproses</span>`;
+                }
+
+                const bonusEstimasi = (parseInt(item.durasi) || 0) * OVERTIME_RATE;
+
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td style="font-weight:600;">${item.nama}</td>
+                    <td>${formatDate(item.tanggal)}</td>
+                    <td>${item.durasi} Jam</td>
+                    <td style="font-weight:600; color:#10b981;">Rp ${formatRupiah(bonusEstimasi)}</td>
+                    <td><span class="badge ${badgeClass}">${item.status || 'Menunggu'}</span></td>
+                    <td>${approveButtons}</td>
+                    <td>
+                        <button class="btn-ws btn-ws-danger btn-ws-sm" onclick="deleteLembur(${index})">
+                            <i class="fas fa-trash-alt"></i> Hapus
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function saveLembur(e) {
+            e.preventDefault();
+            const editIndex = parseInt(document.getElementById("lemburEditIndex").value);
+            const nama = document.getElementById("lemburKaryawan").value;
+            const tanggal = document.getElementById("tanggalLembur").value;
+            const durasi = document.getElementById("durasiLembur").value;
+
+            if(!nama) {
+                alert("Pilih Karyawan terlebih dahulu!");
+                return;
+            }
+
+            let data = getData("lemburData");
+            if(editIndex > -1) {
+                data[editIndex] = { ...data[editIndex], nama, tanggal, durasi };
+            } else {
+                data.push({ nama, tanggal, durasi, status: "Menunggu" });
+            }
+
+            saveData("lemburData", data);
+            resetLemburForm();
+            loadLemburData();
+        }
+
+        function approveLembur(index, status) {
+            let data = getData("lemburData");
+            data[index].status = status;
+            saveData("lemburData", data);
+            loadLemburData();
+        }
+
+        function deleteLembur(index) {
+            if(confirm("Apakah Anda yakin ingin menghapus data lembur ini?")) {
+                let data = getData("lemburData");
+                data.splice(index, 1);
+                saveData("lemburData", data);
+                loadLemburData();
+            }
+        }
+
+        function resetLemburForm() {
+            document.getElementById("lemburForm").reset();
+            document.getElementById("lemburEditIndex").value = "-1";
+            document.getElementById("cancelLemburEdit").classList.add("d-none");
+            document.getElementById("tanggalLembur").value = new Date().toISOString().split('T')[0];
+        }
+
+
+        // ================= DASHBOARD ANALYTICS (CHART.JS) =================
+        function renderDashboardStats() {
+            const karyawanList = getData("karyawanData");
+            const absensiList = getData("absensiData");
+            const izinList = getData("izinData");
+            const lemburList = getData("lemburData");
+
+            // Update Statistics Cards
+            document.getElementById("stats-total-karyawan").innerText = karyawanList.length;
+            document.getElementById("stats-izin-pending").innerText = izinList.filter(i => i.status === 'Menunggu' || !i.status).length;
+            document.getElementById("stats-lembur-pending").innerText = lemburList.filter(l => l.status === 'Menunggu' || !l.status).length;
+
+            // Calculate attendance rate for today
+            const todayStr = new Date().toISOString().split('T')[0];
+            const todayAbsensi = absensiList.filter(a => a.tanggal === todayStr);
+            const presentToday = todayAbsensi.filter(a => a.status === 'Hadir').length;
+            
+            if (karyawanList.length > 0) {
+                const attendancePct = Math.round((presentToday / karyawanList.length) * 100);
+                document.getElementById("stats-absensi-hari-ini").innerText = `${attendancePct}%`;
+            } else {
+                document.getElementById("stats-absensi-hari-ini").innerText = "0%";
+            }
+
+            // Populate Recent Activity Table
+            const recentActivityTbody = document.getElementById("recent-activity-tbody");
+            recentActivityTbody.innerHTML = "";
+
+            // Join latest attendance & overtime logs, sort them by date descending
+            let logs = [];
+            absensiList.forEach(a => logs.push({ date: a.tanggal, name: a.nama, type: "Absensi", info: `Presensi: ${a.status}`, val: a.status }));
+            lemburList.forEach(l => logs.push({ date: l.tanggal, name: l.nama, type: "Lembur", info: `Kerja lembur ${l.durasi} Jam`, val: l.status || 'Menunggu' }));
+            
+            logs.sort((a,b) => new Date(b.date) - new Date(a.date));
+            const latestLogs = logs.slice(0, 5); // show top 5
+
+            if(latestLogs.length === 0) {
+                recentActivityTbody.innerHTML = `<tr><td colspan="5" class="text-center" style="color:var(--text-muted); padding: 14px;">Belum ada log aktivitas masuk.</td></tr>`;
+            } else {
+                latestLogs.forEach(log => {
+                    let badgeClass = "badge-primary";
+                    if (log.val === 'Hadir' || log.val === 'Disetujui') badgeClass = "badge-success";
+                    else if (log.val === 'Sakit' || log.val === 'Izin') badgeClass = "badge-info";
+                    else if (log.val === 'Alfa' || log.val === 'Ditolak') badgeClass = "badge-danger";
+                    else if (log.val === 'Menunggu') badgeClass = "badge-warning";
+
+                    recentActivityTbody.innerHTML += `
+                        <tr>
+                            <td style="font-size:0.85rem; color:var(--text-muted);">${formatDate(log.date)}</td>
+                            <td style="font-weight:600;">${log.name}</td>
+                            <td><span class="badge ${log.type === 'Absensi' ? 'badge-primary' : 'badge-warning'}">${log.type}</span></td>
+                            <td>${log.info}</td>
+                            <td><span class="badge ${badgeClass}">${log.val}</span></td>
+                        </tr>
+                    `;
+                });
+            }
+
+            // Render Charts
+            renderCharts(karyawanList, absensiList);
+        }
+
+        function renderCharts(karyawanList, absensiList) {
+            // --- 1. Division distribution doughnut chart ---
+            const divisionCounts = {};
+            karyawanList.forEach(k => {
+                if (k.divisi) {
+                    divisionCounts[k.divisi] = (divisionCounts[k.divisi] || 0) + 1;
+                }
+            });
+
+            const divisionLabels = Object.keys(divisionCounts);
+            const divisionData = Object.values(divisionCounts);
+
+            const divCanvas = document.getElementById("divisionChart");
+            if (divisionChartInstance) divisionChartInstance.destroy();
+            
+            if (divisionLabels.length === 0) {
+                // Draw empty text or simple placeholder
+                const ctx = divCanvas.getContext('2d');
+                ctx.clearRect(0,0,divCanvas.width, divCanvas.height);
+            } else {
+                divisionChartInstance = new Chart(divCanvas, {
+                    type: 'doughnut',
+                    data: {
+                        labels: divisionLabels,
+                        datasets: [{
+                            data: divisionData,
+                            backgroundColor: [
+                                '#6366f1', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#a855f7', '#ec4899'
+                            ],
+                            borderWidth: 1,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                labels: { color: '#4b5563', font: { family: 'Plus Jakarta Sans' } },
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+
+            // --- 2. Attendance Status summary bar chart ---
+            const statusCounts = { Hadir: 0, Sakit: 0, Izin: 0, Alfa: 0 };
+            absensiList.forEach(a => {
+                if (statusCounts[a.status] !== undefined) {
+                    statusCounts[a.status]++;
+                }
+            });
+
+            const attCanvas = document.getElementById("attendanceChart");
+            if (attendanceChartInstance) attendanceChartInstance.destroy();
+
+            attendanceChartInstance = new Chart(attCanvas, {
+                type: 'bar',
+                data: {
+                    labels: ['Hadir', 'Sakit', 'Izin', 'Alfa/Absen'],
+                    datasets: [{
+                        label: 'Total Absensi Terdata',
+                        data: [statusCounts.Hadir, statusCounts.Sakit, statusCounts.Izin, statusCounts.Alfa],
+                        backgroundColor: [
+                            'rgba(16, 185, 129, 0.7)',
+                            'rgba(6, 182, 212, 0.7)',
+                            'rgba(245, 158, 11, 0.7)',
+                            'rgba(239, 68, 68, 0.7)'
+                        ],
+                        borderColor: [
+                            '#10b981', '#06b6d4', '#f59e0b', '#ef4444'
+                        ],
+                        borderWidth: 1.5,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: '#4b5563', stepSize: 1 },
+                            grid: { color: 'rgba(0,0,0,0.05)' }
+                        },
+                        x: {
+                            ticks: { color: '#4b5563' },
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+
+        // ================= CSV EXPORT FUNCTIONALITY =================
+        function downloadCSV(csvContent, fileName) {
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.setAttribute("href", url);
+            link.setAttribute("download", fileName);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function exportKaryawanCSV() {
+            const data = getData("karyawanData");
+            if (data.length === 0) return alert("Tidak ada data untuk diekspor!");
+            
+            let csv = "No,Nama Karyawan,Jabatan,Divisi\n";
+            data.forEach((k, idx) => {
+                csv += `${idx + 1},"${k.nama}","${k.jabatan || ''}","${k.divisi || ''}"\n`;
+            });
+            downloadCSV(csv, "WorkSync_Data_Karyawan.csv");
+        }
+
+        function exportAbsensiCSV() {
+            const data = getData("absensiData");
+            if (data.length === 0) return alert("Tidak ada data untuk diekspor!");
+
+            let csv = "No,Nama Karyawan,Tanggal,Status Absensi\n";
+            data.forEach((a, idx) => {
+                csv += `${idx + 1},"${a.nama}",${a.tanggal},"${a.status}"\n`;
+            });
+            downloadCSV(csv, "WorkSync_Data_Absensi.csv");
+        }
+
+        function exportIzinCSV() {
+            const data = getData("izinData");
+            if (data.length === 0) return alert("Tidak ada data untuk diekspor!");
+
+            let csv = "No,Nama Karyawan,Tanggal Izin,Alasan,Status\n";
+            data.forEach((i, idx) => {
+                csv += `${idx + 1},"${i.nama}",${i.tanggal},"${i.alasan}","${i.status || 'Menunggu'}"\n`;
+            });
+            downloadCSV(csv, "WorkSync_Data_Izin.csv");
+        }
+
+        function exportLemburCSV() {
+            const data = getData("lemburData");
+            if (data.length === 0) return alert("Tidak ada data untuk diekspor!");
+
+            let csv = "No,Nama Karyawan,Tanggal Lembur,Durasi (Jam),Estimasi Bonus,Status\n";
+            data.forEach((l, idx) => {
+                const bonus = l.durasi * OVERTIME_RATE;
+                csv += `${idx + 1},"${l.nama}",${l.tanggal},${l.durasi},Rp ${bonus},"${l.status || 'Menunggu'}"\n`;
+            });
+            downloadCSV(csv, "WorkSync_Data_Lembur.csv");
+        }
+
+
+        // ================= GENERAL UTILS =================
+        function formatDate(dateString) {
+            if (!dateString) return "-";
+            const date = new Date(dateString);
+            const options = { day: '2-digit', month: 'short', year: 'numeric' };
+            return date.toLocaleDateString('id-ID', options);
+        }
+
+        function formatRupiah(number) {
+            return new Intl.NumberFormat('id-ID').format(number);
+        }
+
+
+        // On Application Start
+        window.addEventListener("load", () => {
+            // Set up mock initial data in local storage if database is completely empty
+            // to make sure first load has high visual appeal!
+            const testKaryawan = getData("karyawanData");
+            if (testKaryawan.length === 0) {
+                const mockJabatan = [
+                    { nama: "General Manager", deskripsi: "Kepala Pimpinan Organisasi" },
+                    { nama: "Senior Engineer", deskripsi: "Teknisi Utama Pengembangan Produk" },
+                    { nama: "HR Specialist", deskripsi: "Pengelolaan SDM & Rekrutmen" }
+                ];
+                const mockDivisi = [
+                    { nama: "Direksi", deskripsi: "Divisi Kepengurusan Utama" },
+                    { nama: "Technology", deskripsi: "Pengembangan Infrastruktur IT" },
+                    { nama: "HR & Finance", deskripsi: "Keuangan dan Personalia" }
+                ];
+                const mockKaryawan = [
+                    { nama: "Arya Wiguna", jabatan: "General Manager", divisi: "Direksi" },
+                    { nama: "Riana Lestari", jabatan: "HR Specialist", divisi: "HR & Finance" },
+                    { nama: "Dian Pratama", jabatan: "Senior Engineer", divisi: "Technology" }
+                ];
+                
+                const todayStr = new Date().toISOString().split('T')[0];
+                const mockAbsensi = [
+                    { nama: "Arya Wiguna", tanggal: todayStr, status: "Hadir" },
+                    { nama: "Riana Lestari", tanggal: todayStr, status: "Hadir" },
+                    { nama: "Dian Pratama", tanggal: todayStr, status: "Sakit" }
+                ];
+
+                const mockIzin = [
+                    { nama: "Dian Pratama", tanggal: todayStr, alasan: "Demam tinggi", status: "Disetujui" }
+                ];
+
+                const mockLembur = [
+                    { nama: "Riana Lestari", tanggal: todayStr, durasi: 3, status: "Menunggu" }
+                ];
+
+                saveData("jabatanData", mockJabatan);
+                saveData("divisiData", mockDivisi);
+                saveData("karyawanData", mockKaryawan);
+                saveData("absensiData", mockAbsensi);
+                saveData("izinData", mockIzin);
+                saveData("lemburData", mockLembur);
+            }
+
+            startClock();
+            handleHashRoute();
+            
+            // Listen for browser navigation hash changes
+            window.addEventListener("hashchange", handleHashRoute);
+        });
+    </script>
+</body>
+</html>
